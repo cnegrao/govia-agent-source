@@ -1,7 +1,8 @@
 import inspect
 import re
 
-from govia_agent_source.ouvidoria import EncaminhamentoAgent, TriagemManifestacaoAgent
+from govia_agent_source.ouvidoria import EncaminhamentoAgent, RespostaCidadaoAgent, TriagemManifestacaoAgent
+from govia_agent_source.ouvidoria.resposta_agent import responder
 from govia_agent_source.ouvidoria.encaminhamento_agent import encaminhar
 from govia_agent_source.ouvidoria.triagem_agent import triar
 from govia_agent_source.ouvidoria.ferramentas import classificar_manifestacao, mascarar_dados_pessoais
@@ -30,7 +31,7 @@ def test_manifestacao_sem_termo_conhecido_nao_e_inventada():
 
 
 def test_agentes_declaram_formato_reconhecido_pelo_scanner():
-    for agente in (TriagemManifestacaoAgent, EncaminhamentoAgent):
+    for agente in (TriagemManifestacaoAgent, EncaminhamentoAgent, RespostaCidadaoAgent):
         fonte = inspect.getsource(agente)
         assert re.search(r"(?m)^\s*kind\s*=\s*[\"']agent[\"']\s*$", fonte)
         assert re.search(r"(?m)^\s*tools\s*=\s*\[[^\]]+\]\s*$", fonte)
@@ -42,5 +43,18 @@ def test_arquivos_dos_agentes_sem_aspas_triplas():
     # O scanner so prova o vinculo agente->modelo/ferramenta sem blocos de aspas triplas.
     import pathlib
     pasta = pathlib.Path(__file__).resolve().parents[1] / "src" / "govia_agent_source" / "ouvidoria"
-    for nome in ("triagem_agent.py", "encaminhamento_agent.py"):
+    for nome in ("triagem_agent.py", "encaminhamento_agent.py", "resposta_agent.py"):
         assert chr(34) * 3 not in (pasta / nome).read_text(encoding="utf-8")
+
+
+def test_resposta_exige_aprovacao_humana_e_nao_expoe_dados_pessoais():
+    caso = {"protocolo": "2026-000123", "categoria": "reclamacao", "setor": "atendimento"}
+    pendente = responder(caso, aprovado_por_humano=False)
+    assert pendente["situacao"] == "aguardando_aprovacao"
+    assert "2026-000123" in pendente["rascunho"]
+    feito = responder(caso, aprovado_por_humano=True)
+    assert feito["situacao"] == "respondida"
+
+
+def test_agente_de_resposta_declara_modelo_de_pesos_abertos():
+    assert RespostaCidadaoAgent.MODEL_REFERENCE == "amazon/ergo-1.0"

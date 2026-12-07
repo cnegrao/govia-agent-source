@@ -44,12 +44,13 @@ To activate optional model interpretation, set `OPENAI_API_KEY` **in your local 
 
 ## Versão 2 — fluxo de ouvidoria
 
-Dois agentes executáveis em `src/govia_agent_source/ouvidoria/`, sem rede e sem banco:
+Três agentes executáveis em `src/govia_agent_source/ouvidoria/` (o terceiro, de resposta ao cidadão, entrou na versão 3), sem rede e sem banco:
 
 | Agente | Modelo | Ferramentas | Outros vínculos |
 |---|---|---|---|
 | `TriagemManifestacaoAgent` | `gpt-4.1-mini` | `mascarar_dados_pessoais`, `classificar_manifestacao`, `consultar_protocolo` | base de conhecimento `manual-atendimento-cidadao` |
 | `EncaminhamentoAgent` | `gpt-4.1` | `encaminhar_setor`, `registrar_resposta` | API `sistema-processos-api`; exige aprovação humana |
+| `RespostaCidadaoAgent` (v3) | `amazon/ergo-1.0` (pesos abertos, via Amazon Bedrock) | `mascarar_dados_pessoais`, `consultar_protocolo`, `redigir_resposta` | prompt `RESPOSTA_PROMPT`; licença declarada `Amazon Ergo Open-Weights License`; exige aprovação humana antes de registrar a resposta |
 
 Também fazem parte da fonte: `mcp.json` (servidor `consulta-protocolo-mcp`), `db/schema.sql` (tabelas `ouvidoria.manifestacao`, com `cpf` e `email`, e `ouvidoria.encaminhamento`) e `config/knowledge-base.yaml`.
 
