@@ -57,3 +57,15 @@ def encaminhar_setor(categoria: str) -> dict[str, str]:
 def registrar_resposta(protocolo: str, resposta: str) -> dict[str, str]:
     """Monta o registro de resposta ao cidadão (não grava em banco)."""
     return {"protocolo": protocolo, "resposta": resposta, "situacao": "respondida"}
+
+
+def redigir_resposta(protocolo: str, categoria: str, setor: str) -> dict[str, str]:
+    """Monta um rascunho de resposta ao cidadão a partir de um modelo fixo de texto.
+
+    É só um rascunho: não é enviado ao cidadão. O envio exige aprovação humana.
+    """
+    texto = (
+        f"Sua manifestação {protocolo} ({categoria}) foi recebida e está com o setor "
+        f"{setor}. Você será informado sobre o andamento."
+    )
+    return {"protocolo": protocolo, "rascunho": texto, "situacao": "rascunho"}
